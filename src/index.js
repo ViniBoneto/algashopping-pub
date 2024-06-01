@@ -4,16 +4,22 @@ import './index.css';
 // import App from './App';
 // import reportWebVitals from './reportWebVitals';
 
+// Importa comp HomeView criado
+import HomeView from './views/Home.view'; // Arqs JS, TS e JSX Ñ precisam ser sufixados. D+ arqs sim.
+
 // Crio aqui meu próprio comp App, p/ substituir o gerado automat (arq App.js), q ret uma div c/ txt "Olá, mundo!".
 //  Ele será exibido no comp root (abaixo)
+/*
 function App() {
   return <div> Olá, Mundo! </div>
 }
+*/
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <App />
+    {/* <App /> */}
+    <HomeView />
   </React.StrictMode>
 );
 
