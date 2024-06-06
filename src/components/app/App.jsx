@@ -5,6 +5,8 @@ import React from "react";
 import "./App.css"
 // Desestrut serve p/ se importar elems individualmente, s/ precisar importar tds os elems exportados pelo mód
 import { Container, Wrapper } from "./App.styles";
+import AppHeader from "../app-header";
+import AppContainer from "../app-container";
 
 function App() {
 /*
@@ -13,9 +15,26 @@ function App() {
     </div>
 */
     // ret div estilizada pelo styled-component, em vez de div normal
+    // Aninha sub-comps (ex: AppHeader) dentro App
+    // AppContainer é o grid principal da app. Tem 3 cols (prods disponíveis, sua lst compras e estats), 
+    //  q devem ser 3 comps filhos passados como props (esq, centro e dir)
     return <Wrapper> 
         <Container>
-            Todo: app
+            {/* Todo: app */}
+            <AppHeader />
+            <AppContainer 
+                left={<div style={{ backgroundColor: 'red' }}>
+                    Produtos disponíveis
+                </div>}
+
+                middle={<div style={{ backgroundColor: 'green' }}>
+                    Sua lista de compras
+                </div>}
+
+                right={<div style={{ backgroundColor: 'blue' }}>
+                    Estatísticas
+                </div>}
+            />
         </Container>
     </Wrapper>;
 }

@@ -1,3 +1,4 @@
+/*
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -10,4 +11,23 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+*/
+
+/* importando fontes Lato regular(400), bold(700) e black(900) do Google fonts */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap');
+
+/* Fazendo um "reset de css": navs vêm c/ espaçamentos padrão em parágrafos, headings, etc... o cmd css abaixo
+  reseta, ou zera, estes espaçamentos (após isso, p/ padrão margens e paddings serão zerados e box-sizing será 
+  border-box) */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Coloca, p/ padrão, a fonte importada Lato como fonte do Body (e elems filhos dele). Se ñ for encontrada, usa como 
+  plano B a 1ª fonte s/ serifa disponível */
+body {
+  font-family: 'Lato', sans-serif;
 }

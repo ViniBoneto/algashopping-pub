@@ -1,0 +1,1 @@
+export { default } from "./AppContainer" // Exporta comp AppContainer como default
