@@ -1,0 +1,1 @@
+export { default } from "./ShoppingList" // Exporta comp ShoppingList como default do pacote

@@ -12,5 +12,10 @@ export const Wrapper = styled.main`
     /* grid-column-gap está obsoleto. Usar column-gap */
     column-gap: 24px;
 
+    /* Header tem alt 70px. P/ container (main) pegar td restante, deve ter alt 100% do comp pai - 70px header   */
+    /* Tam das lsts prods será calc em func do tam do conteiner (main). Ela deverá está restrita a ele e ter uma 
+        barra de rolamento (scroll bar) caso nº itens não caiba nesta área, descontando-se tb os paddings sup e inf 
+        de 24px cada */
+    height: calc( 100% - 70px );
     padding: 24px;
 `
