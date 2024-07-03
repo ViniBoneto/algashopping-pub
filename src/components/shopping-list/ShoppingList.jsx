@@ -83,7 +83,8 @@ function ShoppingList( { title, products, onToogle } ) {
             {
                 products.map( product => 
                     <Checkbox 
-                        key={ product.id }
+                        key={ product.id } //Esta chave ajuda o React a otimizar a render dos elems, ñ precisando fazer o remap entre tds 
+                                           //  os comps e os elems no DOM corresp, pois o id único passado a prop especial key já liga ambos.
                         // id={ product.id }
                         // Add um dig verif aleatório ao ID p/ testar se aviso de chave repetida (Warning: Each child in a list 
                         //  should have a unique "key" prop) some

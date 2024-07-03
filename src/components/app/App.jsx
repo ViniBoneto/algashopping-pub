@@ -10,6 +10,7 @@ import AppContainer from "../app-container";
 // import Checkbox from "../../shared/checkbox";
 import LineChart from "../../shared/linechart";
 import ShoppingList from "../shopping-list";
+import extractPercentage from "../../utils/extractPercentage"
 // Qdo se importa um arq q ñ é do tp JS, JSX ou TS, deve-se colocar a extensão, como no JSON abaixo.
 import productsMock from "../../mocks/productsList.json"
 
@@ -41,7 +42,7 @@ function App() {
     // passa cores barras de progresso de modo din, num array de cores
     const colors = ['#62cbc6', '#00abad', '#00b58c', '#006073', '#004d61'];
 
-    // 2- PROPS ESTADO: USESTATE (PRODUCTS & SELPRODUCTS)
+    // 2- PROPS ESTADO: USESTATE (PRODUCTS, SELPRODUCTS & TOTPRICE)
 
     // Comps React ñ reagem a vars/consts soltas. É preciso criar um estado p/ o comp e associá-las a
     //  este estado p/ o comp poder monitorá-las e reagir a sua alt. Abaixo ñ ocorre nd, ao se alter nm 
@@ -59,6 +60,11 @@ function App() {
     //  reaparecerão lá.
     const [selProducts, setSelProducts] = useState([]); // Inic prop estado c/ lst vazia, pois ñ há prods sels, a princípio
 
+    // Funcionalidade previsão gastos será ret soma da prop price de cada prod da lst de compras, q é justamente o 
+    //  somatório dos preços destes. Como o vlr será alter e o comp precisará relfetir esta alter, este somatório 
+    //  precisa ser uma prop de estado do comp.
+    const [totPrice, setTotPrice] = useState(0); // inic vlr lst compras c/ 0 pois a princípio ñ há prods nela
+
     // 3- HOOKS P/ SIMULAR CICLOS VIDA COMP (LIFE CICLE HOOKS): USEEFFECT
 
     // Método p/ exec uma func callback td vez q comp é criado e inic. Além disso, Se forem passado vlrs na lst de depends 
@@ -71,10 +77,26 @@ function App() {
         // Atualiza lst prods sels (lst compras usr) apenas c/ aqueles prods q estiverem atualmente sels (prop checked vdd)  
         setSelProducts(newSelProducts);
         // Retirar products de depend, loga apenas 1x ao carregar. Se add products, tb executa td x q clicar num prod numa das lsts
-        console.log("Método React.useEffect() executado."); 
+        console.log("Método React.useEffect() executado, c/ array products como dependência."); 
 
     }, [products]); // useEffect invocará este callback td vez q lst prods for alter (products é uma depend do useEffects)
                     // Qdo prop checked de algum prod do array products for mudada, será visto como uma atual da lst pelo React
+
+    // Previsão vlr tot lst compras vai se alterando conforme lst prods sels for sendo modif, isto é, prods forem sendo sel ou rem 
+    //  e add ou rem da lst. Este recalc da prop totPrice poderia ser feito no hook useEffect() acima, logo após a invocação da func 
+    //  setter setSelProducts(), q funcionaria bem. No entanto, ñ seria uma boa prática de prog. O + correto é criar um outro hook
+    //  useEffect(), passando array selProducts como depend deste e nele se fazer o recalc da prop totPrice (abaixo). 
+    useEffect( () => {
+        console.log("Método React.useEffect() nº II executado, c/ array selProducts como dependência."); 
+
+        // Vlr tot lst compras até o momento é soma prop price de cada prod sel p/ lst, q é o somatório dos preços destes.
+        // Array prods sels será mapeado p/ um novo array apenas c/ os preços destes, p/ aí serem somados.
+        // Como esta é uma const local, q só faz parte deste escopo e contxt, pode-se colocar um nm + simples, como apenas "total".
+        const total = selProducts.map( product => product.price )
+            .reduce( (accumulator, currentValue) => accumulator + currentValue, 0 /* vlr inic */ );
+
+        setTotPrice(total); // Atualiza previsão tot preço lst compras 
+    }, [selProducts]); // Toda x q lst de prods sels for alter, hook invocará func callback
 
     // Método handler p/ lidar c/ alter de estado de sel de caixas de sel (checkboxes) associadas aos prods. 
     //  Através dela, o prod associado à caixa clicada, identificado pela prop id, terá o seu estado de sel 
@@ -208,11 +230,90 @@ function App() {
  /*                       percentage={healthy} // Inic % c/ vlr da prop de salubridade
                         />
  */}                
-                    {/* Add d+ barras de progresso e passa suas cores de modo din, num array de cores */}
-                    <LineChart color={colors[0]} title="Saudável"         percentage={80} />
-                    <LineChart color={colors[1]} title="Não tão saudável" percentage={20} />
-                    <LineChart color={colors[2]} title="Limpeza"          percentage={35} />
-                    <LineChart color={colors[3]} title="Outros"           percentage={15} />
+                    {/* Add d+ barras de progresso e passa suas cores de modo din, num array de cores 
+
+                        Subst as % fixas, apenas p/ tst, pelas calcs p/ cada categ, dentro da lst de prods, 
+                         pela func util importada extractPercentage().
+
+                        Percent de cada categ será calc em func do tot de prods sel na lst (array) do usr (100%) 
+                         e o tot de prods p/ cada categ na lst (x%). 
+                         
+                        Categs associadas aos prods são dadas pelo array de tags, associado a cada um.
+                    */}
+                    <LineChart 
+                        color={colors[0]} 
+                        title="Saudável"         
+                        // percentage={80} 
+
+                        // Calc % de prods saudáveis (c/ tag "healthy") na lst
+                        percentage={ extractPercentage( 
+                            selProducts.length, 
+                            selProducts.length > 0 ? selProducts.filter( 
+                                prod => prod.tags.includes( "healthy" ) 
+                            ).length : 0,
+                            "Saudável"
+                        ) }
+                    />
+                    <LineChart 
+                        color={colors[1]} 
+                        title="Não tão saudável" 
+                        // percentage={20} 
+
+                        // Calc % de prods ñ tão saudáveis (c/ tag "junk") na lst
+                        percentage={ extractPercentage( 
+                            selProducts.length, 
+                            selProducts.length > 0 ? selProducts.filter( 
+                                prod => prod.tags.includes( "junk" ) 
+                            ).length : 0,
+                            "Não tão saudável"
+                        ) }
+                    />
+                    <LineChart 
+                        color={colors[2]} 
+                        title="Limpeza"          
+                        // percentage={35} 
+
+                        // Calc % de prods limpeza (c/ tag "cleaning") na lst
+                        percentage={ extractPercentage( 
+                            selProducts.length, 
+                            selProducts.length > 0 ? selProducts.filter( 
+                                prod => prod.tags.includes( "cleaning" ) 
+                            ).length : 0,
+                            "Limpeza"
+                        ) }
+                    />
+                    <LineChart 
+                        color={colors[3]} 
+                        title="Outros"           
+                        // percentage={15} 
+
+                        // Calc % de prods tp outros (c/ tag "others") na lst
+                        percentage={ extractPercentage( 
+                            selProducts.length, 
+                            selProducts.length > 0 ? selProducts.filter( 
+                                prod => prod.tags.includes( "others" ) 
+                            ).length : 0,
+                            "Outros"
+                        ) }
+                    />
+
+                     {/* Criando abaixo painel (<div>) c/ vlr previsto lst compras. Como a estilização dele é relativ 
+                          simples, optou-se p/ fazê-la aqui inline msm e p/ ñ se usar styled-components. Esta técnica 
+                          de estilização chama-se CSS JS. 
+                          
+                          Deve-se usar camelcase p/ props c/ nms compostos, diferente do q ocorre em CSS normal. */}
+                    <div style={{ marginTop: 12 }}> 
+                        <h2 style={{ fontWeight: 400/* peso fonte normal ou reg */, fontSize: 12, color:"#00364a" }}>
+                            previsão de gastos:
+                        </h2>
+                        <div style={{ fontSize: 24 }}>
+                            {/* {totPrice} */}
+
+                            {/* Usa método Number.prototype.toLocaleString(), nova versão, c/ novos params (locales, options) 
+                                 p/ format vlr p/ str em R$ e em pt-br. */}
+                            { totPrice.toLocaleString("pt-BR",  { style: "currency", currency: "BRL" }) }
+                        </div>
+                    </div>
                 </div>}
             />
         </Container>
