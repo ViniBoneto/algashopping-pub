@@ -7,6 +7,14 @@ import './index.css';
 // Importa comp HomeView criado
 import HomeView from './views/Home.view'; // Arqs JS, TS e JSX Ñ precisam ser sufixados. D+ arqs sim.
 
+// Após incl e config Redux na app, criando actions, reducer & store, próx passo é add o store criado e 
+//  config ao arq index principal da app, onde é criado e render o elem <root> do DOM e a subárv de comps
+import store from "./store/store";
+
+// Dentro do arq index principal da app importa tb comp Provider do pacote react-redux, p/ contectar o nosso 
+//  store Redux à app React (faz ponte React <=> Redux).
+import { Provider } from 'react-redux';
+
 // Crio aqui meu próprio comp App, p/ substituir o gerado automat (arq App.js), q ret uma div c/ txt "Olá, mundo!".
 //  Ele será exibido no comp root (abaixo)
 /*
@@ -19,7 +27,20 @@ const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     {/* <App /> */}
-    <HomeView />
+
+    {/* Onde e como os ganchos (hooks) React-Redux estão encontrando a Store Redux certa? Um gancho (hook) 
+          é uma função JS, portanto, ele não pode importar automaticamente uma loja de store.js por si só. 
+          Em vez disso, temos que dizer especificamente ao React-Redux qual armazenamento queremos usar em 
+          nossos componentes. Fazemos isso renderizando um componente <Provider> em torno de todo o nosso 
+          <App> ( no caso, <HomeView> ) e passando a Store Redux como um suporte para <Provider>. Depois 
+          disso, todos os componentes do aplicativo poderão acessar o armazenamento Redux se necessário. 
+    */}
+    <Provider store={store}> {/* A única store Redux em seu app. Ele e suas props não vão precisar serem 
+                                  repassados aos d+ comps via props, evitando "props drilling".
+                                A forma do Redux trocar infos é p/ de ações e acesso ao Store e ñ via
+                                  "props drilling", como é no React convencional. */}
+      <HomeView />
+    </Provider>
   </React.StrictMode>
 );
 
