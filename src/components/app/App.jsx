@@ -13,6 +13,7 @@ import ShoppingList from "../shopping-list";
 import extractPercentage from "../../utils/extractPercentage"
 // Qdo se importa um arq q ñ é do tp JS, JSX ou TS, deve-se colocar a extensão, como no JSON abaixo.
 import productsMock from "../../mocks/productsList.json"
+import Calculator from "../Calculator";
 
 
 function App() {
@@ -313,6 +314,28 @@ function App() {
                                  p/ format vlr p/ str em R$ e em pt-br. */}
                             { totPrice.toLocaleString("pt-BR",  { style: "currency", currency: "BRL" }) }
                         </div>
+
+                        {/* Criando ações de soma e subtr calc na app p/ tst Redux: 
+                                No comp princ app (App.jsx), cria-se 2 <input type="text"> p/ se inserir os params/nºs (a e b) 
+                                 a serem somados ou subtrs. 
+                        */}
+                        {/* <input type="text" placeholder="a" />
+                        <input type="text" placeholder="b" /> */}
+
+                        {/* Cria-se tb 2 btns (<button>), um p/ disparar ação somar params e outro p/ disparar ação subtr params. */}
+                        {/* <button>somar</button>
+                        <button>subtrair</button> */}
+
+                        {/* Cria-se tb <div> p/ exibir result soma/subtr. */}
+                        {/* <div>
+                            Resutado:
+                        </div> */}
+
+                        {/* Criando um novo comp chamado Calculator.jsx em "src/components/" e movendo o cód de calc, feito acima, 
+                             p/ lá. Então importo e incluo este comp em App.jsx. C/ isso, App.jsx fica + limpo (tb é + conceitualmente
+                             correto) e visualmente ñ altera nada. 
+                        */}
+                        <Calculator />                        
                     </div>
                 </div>}
             />

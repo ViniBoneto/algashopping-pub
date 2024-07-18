@@ -25,6 +25,10 @@ P/ padrão, deve-se ret, p/ ações ñ cadastradas ou inválidas, estado atual S
 // eslint-disable-next-line import/no-anonymous-default-export
 export default function(state = 0, action) { // Reducer pode ser uma func anônima;
                                              //   Passa 0 como estado default/inicial p/ 1ª exec func 
+
+                                             // Se estado inic do reducer fosse 30, já apareceria este 
+/* export default function(state = 30, action) { */ //    vlr na 1ª vez, ao carregar pág
+
    // Tp ação deve indicar qual oper redutor deverá fazer p/ atualizar estado. Qdo necessário, params 
    //  passados no payload (carga) da ação são usados.
    switch(action.type) {
