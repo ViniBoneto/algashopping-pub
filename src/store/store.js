@@ -39,6 +39,7 @@ Obs:
 */
 import { createStore, combineReducers } from "redux";
 import CalculatorReducer from "./calculator/Calculator.reducer";
+import productsReducer from "./products/Products.reducer";
 
 // Usa func combineReducers(), q combina reducers passados como param, via props de obj, unificando seus estados rets.
 // Func combineReducers() recebe reducer de calc na prop calculator, do obj passado como param, e retorna um reducer raíz 
@@ -48,7 +49,11 @@ import CalculatorReducer from "./calculator/Calculator.reducer";
 //  Isso permite haver vários reducers relacionados a uma msma store.
 
 const rootReducer = combineReducers({
-    calculator: CalculatorReducer
+    calculator: CalculatorReducer,
+    products: productsReducer  // Add o redutor de prods (Products.reducer.js) ao root reducer da app
+    /* Obs: msm c/ o prod reducer exportando uma func anônima, no arq Products.reducer.js, qdo se ref a uma const/var 
+        c/ nm ProductsReducer, o VSCode automaticamente já faz associação inteligente c/ o redutor exportado pelo arq 
+        (via nm/ext), já sugerindo o cmd import (auto-import). */
  });
 
 //  Cria a store, passando p/ ele o reducer raiz

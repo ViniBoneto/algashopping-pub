@@ -1,6 +1,8 @@
-import React from "react";
+import React/* , { useEffect } */ from "react";
+// import { useSelector } from "react-redux";
 import { Array, Title, Wrapper } from "./ShoppingList.styles";
 import Checkbox from "../../shared/checkbox";
+// import { selectAllProds } from "../../store/products/Products.selectors";
 
 // Comps usam pascal case e são funcs q retornam JSX
 // Importa-se pacote React pq o comp JSX afinal será transpilado p/ cód JS, criado c/ func React.createElement()
@@ -16,6 +18,24 @@ import Checkbox from "../../shared/checkbox";
 //   ShoppingList tb irá receber o método p/ lidar c/ alteração de estado de seleção (onToogle) de caixa de sel (checkboxes), 
 //   como prop, do comp pai. Este será invocado qdo algum comp filho do tp Checkbox receber um evto de clique.
 function ShoppingList( { title, products, onToogle } ) {
+
+    /*
+        P/ ver o prod reducer funcionando, vamos criar uma cte, obter e atrib a esta, através de um seletor, 
+            via hook useSelector(), os prods carregados do json e ret pelo redutor de prods. Vamos exibí-los 
+            na console, com format de tb, usando console.table(), dentro dum hook useEffect(), cuja depend será
+            a lista de prods carregados.
+
+        Pode-se, em lugar de def a func seletora diretamente dentro do hook useSelector(), p/ ret os prods da store,
+            criar um arq de funcs seletoras (ou selectors), chamado Products.selectors.js (seguindo o msm padrão de 
+            reducers e actions), e lá se def a func seletora. 
+
+        As funcs seletoras (selectors), p/ padrão, devem sempre começar c/ select... No caso, ela chamar-se-á selectAllProds().
+
+        Obs: Após visualização dos prods e valid, cód abaixo pode ser comentado.
+    */
+    // const productsFromRedux = useSelector(selectAllProds);
+
+    // useEffect( () => console.table(productsFromRedux), [productsFromRedux] );
 
     return <Wrapper>
         {/* Título lst */}

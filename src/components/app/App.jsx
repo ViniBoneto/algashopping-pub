@@ -1,19 +1,28 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+
 /* poder-se criar um arq .css (App.css), criar os estilos lá e importá-lo no arq .jsx (como feito no índex) 
     e no App originalmente criado, e colocar o atrib className do comp como "App". No entanto, vamos utilizar 
     uma outra forma q tb se pode estilizar comps em React: styled-components (arqs c/ extensão .styles.js). */
 import "./App.css"
 // Desestrut serve p/ se importar elems individualmente, s/ precisar importar tds os elems exportados pelo mód
 import { Container, Wrapper } from "./App.styles";
+
+import LineChart from "../../shared/linechart";
+
 import AppHeader from "../app-header";
 import AppContainer from "../app-container";
 // import Checkbox from "../../shared/checkbox";
-import LineChart from "../../shared/linechart";
 import ShoppingList from "../shopping-list";
-import extractPercentage from "../../utils/extractPercentage"
-// Qdo se importa um arq q ñ é do tp JS, JSX ou TS, deve-se colocar a extensão, como no JSON abaixo.
-import productsMock from "../../mocks/productsList.json"
 import Calculator from "../Calculator";
+
+import extractPercentage from "../../utils/extractPercentage"
+
+// Qdo se importa um arq q ñ é do tp JS, JSX ou TS, deve-se colocar a extensão, como no JSON abaixo.
+// import productsMock from "../../mocks/productsList.json"
+import { selectAllProds, selectSelProds, selectSelProdsTotPrice } from "../../store/products/Products.selectors";
+import { toggleProduct } from "../../store/products/Products.actions";
 
 
 function App() {
@@ -52,24 +61,47 @@ function App() {
 
     // É preciso associar o array de prods lidos do arq há uma var de estado do comp, q será manipulada 
     //  c/ métodos getter e setter.
-    const [products, setProducts] = useState(productsMock.products); // Inic prop estado c/ lst prods
+    // const [products, setProducts] = useState(productsMock.products); // Inic prop estado c/ lst prods
+
+    // C/ o uso do Redux, no comp princ da app (App.jsx), subst a lógica de carregar os prods diretamente do 
+    //   json pelo selector selectAllProds, q faz este carregamento.
+    const products = useSelector(selectAllProds);
 
     // Inicialmente, lst compras usr (sua lista de compras, na col meio) estava c/ msms prods de lst de prods 
     //  disponíveis carregada do arq (prods disp, na col esq), independente de eles estarem sels ou ñ. No próx 
     //  passo, lst compras usr, na col meio, vai mostrar apenas os prods sels (checked == vdd) na lst prods disps 
     //  (esq). Se eles forem novamente dessels (checked voltar a falso), sumirão da lst compras urs. Se forem ressels, 
     //  reaparecerão lá.
-    const [selProducts, setSelProducts] = useState([]); // Inic prop estado c/ lst vazia, pois ñ há prods sels, a princípio
+    // const [selProducts, setSelProducts] = useState([]); // Inic prop estado c/ lst vazia, pois ñ há prods sels, a princípio
+
+/*
+    C/ Redux, retira-se a lógica de sel dos prods selecionados (c/ checkboxes marcados) do estado local do comp (usando 
+        hook useEffect e props de estado locais) p/ o estado global c/ Redux: cria-se o selector selectSelProds no arq de 
+        selectores de prod (Products.selectors.js) q fará o filtro apenas dos prods sel pelo usr, q antes era feito no comp 
+        princ App.jsx.
+*/
+    const selProducts = useSelector(selectSelProds);
 
     // Funcionalidade previsão gastos será ret soma da prop price de cada prod da lst de compras, q é justamente o 
     //  somatório dos preços destes. Como o vlr será alter e o comp precisará relfetir esta alter, este somatório 
     //  precisa ser uma prop de estado do comp.
-    const [totPrice, setTotPrice] = useState(0); // inic vlr lst compras c/ 0 pois a princípio ñ há prods nela
+    // const [totPrice, setTotPrice] = useState(0); // inic vlr lst compras c/ 0 pois a princípio ñ há prods nela
+
+/* 
+    Tb se cria, no arq de selectors de prods, um outro selector p/ atualizar o vlr total da lst de prods sels q, assim como 
+        nos outros casos, tb substuirá a lógica local de prop de estado e hooks no comp App.jsx, pela lógica Redux (selector 
+        associado ao estado global da app): selectSelProdsTotPrice. 
+*/
+    const totPrice = useSelector(selectSelProdsTotPrice);
 
     // 3- HOOKS P/ SIMULAR CICLOS VIDA COMP (LIFE CICLE HOOKS): USEEFFECT
 
     // Método p/ exec uma func callback td vez q comp é criado e inic. Além disso, Se forem passado vlrs na lst de depends 
     //  (array 2º param), o método tb exec a callback td vez q 1 ou + desses vlrs forem alters.
+
+    // C/ Redux, retira-se a lógica de sel dos prods selecionados (c/ checkboxes marcados) do estado local do comp e se coloca
+    //     no estado global do Redux. C/ isto, hook useEffect abaixo pode ser comentado.    
+/*
     useEffect( () => {
         // Filtra prods correntemente sels e carrega apenas estes na lst compra usr, na col meio.
         const newSelProducts = products.filter( 
@@ -82,7 +114,11 @@ function App() {
 
     }, [products]); // useEffect invocará este callback td vez q lst prods for alter (products é uma depend do useEffects)
                     // Qdo prop checked de algum prod do array products for mudada, será visto como uma atual da lst pelo React
+*/
 
+    // C/ Redux, retira-se a lógica de soma vlr tot dos prods selecionados (c/ checkboxes marcados) do estado local do comp e se coloca
+    //     no estado global da app (store), acessando-o atraveś de um selector. C/ isto, hook useEffect abaixo pode ser comentado.    
+/*
     // Previsão vlr tot lst compras vai se alterando conforme lst prods sels for sendo modif, isto é, prods forem sendo sel ou rem 
     //  e add ou rem da lst. Este recalc da prop totPrice poderia ser feito no hook useEffect() acima, logo após a invocação da func 
     //  setter setSelProducts(), q funcionaria bem. No entanto, ñ seria uma boa prática de prog. O + correto é criar um outro hook
@@ -94,10 +130,13 @@ function App() {
         // Array prods sels será mapeado p/ um novo array apenas c/ os preços destes, p/ aí serem somados.
         // Como esta é uma const local, q só faz parte deste escopo e contxt, pode-se colocar um nm + simples, como apenas "total".
         const total = selProducts.map( product => product.price )
-            .reduce( (accumulator, currentValue) => accumulator + currentValue, 0 /* vlr inic */ );
+            .reduce( (accumulator, currentValue) => accumulator + currentValue, 0 /* vlr inic */ /* );
 
         setTotPrice(total); // Atualiza previsão tot preço lst compras 
     }, [selProducts]); // Toda x q lst de prods sels for alter, hook invocará func callback
+*/
+    // 4- C/ A INTRO DO REDUX, USA HOOK USEDISPATCH, QUE RETORNA A FUNÇÃO DE DESPACHO DO ARMAZENAMENTO REDUX.
+    const dispatch = useDispatch();
 
     // Método handler p/ lidar c/ alter de estado de sel de caixas de sel (checkboxes) associadas aos prods. 
     //  Através dela, o prod associado à caixa clicada, identificado pela prop id, terá o seu estado de sel 
@@ -118,7 +157,9 @@ function App() {
         // Usa paradigma de prog func, isto é, ñ alter a prop no obj prod, mas ret um novo prod c/ as msms props, incluso id, 
         //  p/ isso usa o oper spread (...), a exceção da prop checked q recebe seu inverso (sofre um "toggle"). Este novo 
         //  prod subst o antigo (c/ msm id) no array de prods, ligado ao estado do comp.
+/*        
         const newProducts = products.map( product => {
+            
 /*             if( prodId === product.id ) {
                 return {
                     ...product,
@@ -128,12 +169,23 @@ function App() {
             }
             else // Se ñ for prod a ter vlr checked alterado, apenas ret o msm obj
                 return product;
- */
+ */ /*
+
             // Subst if-else p/ oper ternário (?), p/ deixar cód + enxuto
             return ( prodId === product.id ) ? { ...product, checked: !product.checked } : product;
         } );
 
         setProducts(newProducts);
+*/
+
+/* 
+    C/ uso do Redux, subst a lógica de capturar o evto de clique nos checkboxes dos itens e atualizar seus estados 
+        de sel e a lst de prods sels, nas props locais de estado do comp, pela uso da lógica do Redux: no evto de 
+        clique, envia p/ a store, via func dispatch(), a ação de TOGGLE_PRODUCT, c/ o id do prod clicado no payload. 
+        Esta é tratada no redutor de prod (prod reducer), fazendo o que antes era feito nas props de estado do comp 
+        (sel ou dessel o prod clicado e atualiza a lst de prods sels).
+*/
+        dispatch( toggleProduct( prodId ) );
     }
 
 /*
