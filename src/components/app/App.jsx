@@ -65,6 +65,7 @@ function App() {
 
     // C/ o uso do Redux, no comp princ da app (App.jsx), subst a lógica de carregar os prods diretamente do 
     //   json pelo selector selectAllProds, q faz este carregamento.
+    // eslint-disable-next-line no-unused-vars
     const products = useSelector(selectAllProds);
 
     // Inicialmente, lst compras usr (sua lista de compras, na col meio) estava c/ msms prods de lst de prods 
@@ -235,7 +236,16 @@ function App() {
                 //  a serem exibidos na lst via prop (array de objs representando os prods).
                 left={ <ShoppingList 
                             title="produtos disponíveis"
-                            products={products} // Ñ é necessário q props tenham msms nms mas é considerado boa prática
+
+                        /* C/ Redux, pode-se eliminar "prop drilling" desnecessário: comp App.jsx passa p/ comps filhos 
+                            ShoppingList.jsx as lsts de prods a serem exibidas, através da prop "products". Como as lsts 
+                            de prods (geral e de prods sels) já podem ser obtidas diretamente do estado global do Store, 
+                            via selectors, elas já podem ser obtidas diretamente pelos comps ShoppingList.jsx, s/ serem 
+                            passadas pelo pai. Estes comps ShoppingList.jsx apenas precisam receber do pai agora uma prop 
+                            chamada "dispOnlySels", qdo se deve exibir a lst de prods sels pelo usr, ou ñ a receber qdo
+                            se deve exibir a de prods geral . 
+                        */
+                            // products={products} // Ñ é necessário q props tenham msms nms mas é considerado boa prática
 
                             // Método p/ lidar c/ alter de estado (sel e dessel) dos comps checkboxes filhos, associados 
                             // aos prods, a ser invocado qdo eles forem clicados.
@@ -261,9 +271,19 @@ function App() {
                             title="sua lista de compras" 
                             // products={products} 
 
+                        /* C/ Redux, pode-se eliminar "prop drilling" desnecessário: comp App.jsx passa p/ comps filhos 
+                            ShoppingList.jsx as lsts de prods a serem exibidas, através da prop "products". Como as lsts 
+                            de prods (geral e de prods sels) já podem ser obtidas diretamente do estado global do Store, 
+                            via selectors, elas já podem ser obtidas diretamente pelos comps ShoppingList.jsx, s/ serem 
+                            passadas pelo pai. Estes comps ShoppingList.jsx apenas precisam receber do pai agora uma prop 
+                            chamada "dispOnlySels", qdo se deve exibir a lst de prods sels pelo usr, ou ñ a receber qdo
+                            se deve exibir a de prods geral . 
+                        */                            
                             // No 2º ShoppingList (sua lst compras, col meio), passa apenas a sublst c/ prods atual sels
                             //  (props checked vdds & checkboxes equivalentes marcadas)
-                            products={selProducts} 
+                            // products={selProducts} 
+
+                            dispOnlySels
 
                             // Método p/ lidar c/ alter de estado (sel e dessel) dos comps checkboxes filhos, associados 
                             // aos prods, a ser invocado qdo eles forem clicados.

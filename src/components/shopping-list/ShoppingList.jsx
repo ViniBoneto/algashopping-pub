@@ -1,8 +1,11 @@
 import React/* , { useEffect } */ from "react";
-// import { useSelector } from "react-redux";
+import { useSelector } from "react-redux";
+
 import { Array, Title, Wrapper } from "./ShoppingList.styles";
+
 import Checkbox from "../../shared/checkbox";
-// import { selectAllProds } from "../../store/products/Products.selectors";
+
+import { selectAllProds, selectSelProds } from "../../store/products/Products.selectors";
 
 // Comps usam pascal case e são funcs q retornam JSX
 // Importa-se pacote React pq o comp JSX afinal será transpilado p/ cód JS, criado c/ func React.createElement()
@@ -17,7 +20,16 @@ import Checkbox from "../../shared/checkbox";
 //   Tb passa lst de itens (no caso, prods) a serem exibidos na lst via prop (array de objs representando os prods).
 //   ShoppingList tb irá receber o método p/ lidar c/ alteração de estado de seleção (onToogle) de caixa de sel (checkboxes), 
 //   como prop, do comp pai. Este será invocado qdo algum comp filho do tp Checkbox receber um evto de clique.
-function ShoppingList( { title, products, onToogle } ) {
+
+/* C/ Redux, pode-se eliminar "prop drilling" desnecessário: comp App.jsx passa p/ comps filhos 
+    ShoppingList.jsx as lsts de prods a serem exibidas, através da prop "products". Como as lsts 
+    de prods (geral e de prods sels) já podem ser obtidas diretamente do estado global do Store, 
+    via selectors, elas já podem ser obtidas diretamente pelos comps ShoppingList.jsx, s/ serem 
+    passadas pelo pai. Estes comps ShoppingList.jsx apenas precisam receber do pai agora uma prop 
+    chamada "dispOnlySels", qdo se deve exibir a lst de prods sels pelo usr, ou ñ a receber qdo
+    se deve exibir a de prods geral . 
+*/
+function ShoppingList( { title, /* products */ dispOnlySels, onToogle } ) {
 
     /*
         P/ ver o prod reducer funcionando, vamos criar uma cte, obter e atrib a esta, através de um seletor, 
@@ -36,6 +48,16 @@ function ShoppingList( { title, products, onToogle } ) {
     // const productsFromRedux = useSelector(selectAllProds);
 
     // useEffect( () => console.table(productsFromRedux), [productsFromRedux] );
+
+/* C/ Redux, pode-se eliminar "prop drilling" desnecessário: comp App.jsx passa p/ comps filhos 
+    ShoppingList.jsx as lsts de prods a serem exibidas, através da prop "products". Como as lsts 
+    de prods (geral e de prods sels) já podem ser obtidas diretamente do estado global do Store, 
+    via selectors, elas já podem ser obtidas diretamente pelos comps ShoppingList.jsx, s/ serem 
+    passadas pelo pai. Estes comps ShoppingList.jsx apenas precisam receber do pai agora uma prop 
+    chamada "dispOnlySels", qdo se deve exibir a lst de prods sels pelo usr, ou ñ a receber qdo
+    se deve exibir a de prods geral . 
+*/
+    const products =  useSelector( dispOnlySels ? selectSelProds : selectAllProds);
 
     return <Wrapper>
         {/* Título lst */}
