@@ -36,8 +36,20 @@ Obs:
       como "import store from './store/store'". Poders-e-ia escrever apenas  "import store from './store'". Mas, ao se tentar acessar num subdir, 
       p/ ex em src/store/calculator/Calculator.reducer.js, algo def em src/store/index.js, se precisaria ref como "import { elem } from  '../';" 
       enquanto q mantendo como está (store.js em vez de index.js), se importaria como "import { elem } from  '../store';" q é + elegante.
+
+
+REDUX-PERSIST:
+
+Usando Redux-Persist p/ persistir estado app localmente:
+    App está completa e 100% funcional. Entretanto, o seu estado ñ está persistente. Se a aba ou o browser forem recarregados, atualizados 
+        (ex: c/ F5) ou fechados e reabertos, o estado corrente da app é perdido e esta ret ao seu estado inicial. Este probl será resolvido 
+        c/ uma biblio chamada Redux-Persist, q persiste o estado/infos da app localmente.
+
 */
 import { createStore, combineReducers } from "redux";
+import { persistStore, persistReducer } from 'redux-persist'
+import storage from 'redux-persist/lib/storage' // defaults to localStorage for web
+
 import CalculatorReducer from "./calculator/Calculator.reducer";
 import productsReducer from "./products/Products.reducer";
 
@@ -57,7 +69,43 @@ const rootReducer = combineReducers({
  });
 
 //  Cria a store, passando p/ ele o reducer raiz
-const store = createStore(rootReducer);
+// const store = createStore(rootReducer);
 
 // exporta Store como default do mód
-export default store;
+// export default store;
+
+/* 
+Usando Redux-Persist p/ persistir estado app localmente: 
+ O uso básico envolve adicionar persistReducer e persistStore à sua app. O persistReducer irá persistir o estado 
+ dos redutores e persistStore o da store.
+
+ O persistReducer recebe um obj de conf e um outro c/ um redutor (reducer). Qualquer redutor funcionará, normalmente 
+ este seria o redutor de nível superior (root reducer) retornado por combineReducers. Ele retorna um redutor aprimorado.
+
+ O persistStore recebe 3 params: 
+    Redux store: O armazenamento a ser persistido; 
+    Objeto de configuração (normalmente nulo): Se você quiser evitar que a persistência comece imediatamente após chamar 
+        persistStore, defina a opção manualPersist. Exemplo: { manualPersist: true } A persistência pode então ser iniciada 
+        em qualquer ponto com persistor.persist(). Normalmente, você deseja fazer isso se seu armazenamento não estiver pronto 
+        quando a chamada persistStore for feita;
+    Uma função de retorno de chamada: será chamada após a conclusão da reidratação;
+Ele retorna objeto persistente (persistor).
+
+O objeto persistor é retornado por persistStore com os seguintes métodos:
+    .purge():   limpa o estado do disco e retorna uma promessa
+    .flush():   imediatamente grava todos os estados pendentes no disco e retorna uma promessa
+    .pause():   pausa a persistência
+    .persist(): retoma a persistência
+
+C/ a add do redux-persist, além de ret a store, ret tb o obj persistor, q é ret p/ persistStore.
+*/
+const persistConfig = {
+    key: 'root',
+    storage,
+  }
+  
+const persistedReducer = persistReducer(persistConfig, rootReducer)
+
+// Em vez de passar o root reducer p/ a store, passa este para o persistedReducer e este 2º p/ a store
+export const store = createStore(persistedReducer);
+export const persistedStore = persistStore(store);
